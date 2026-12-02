@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de Negociação B2B</title>
+<style>
+:root{--bg:#c7e0ed;--ink:#203b50;--muted:#536b7b;--navy:#123b60;--deep:#142d4e;--card:#e3ece9;--line:#b8cbd1;--gold:#e2bd68;--green:#1b6959;--field:#ffffffd9;--soft:#ffffff70;--warn:#b4402a;--mint:#ffffff70;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e2238;--ink:#eef3f8;--muted:#b6c6d6;--navy:#8cc4ee;--deep:#07182c;--card:#1b3550;--line:#2c4a68;--field:#12293f;--soft:#ffffff10;--mint:#ffffff10;--warn:#ff9a82}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:auto;padding:26px 20px 45px}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:500;margin:8px 0;line-height:1.1;color:var(--navy)}
+h1{font-size:clamp(38px,6vw,62px);line-height:1.02}h2{font-size:clamp(26px,4vw,38px)}h3{font-size:22px}
+p{color:var(--muted);margin:10px 0;line-height:1.6}
+.topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:bold;color:var(--navy);text-transform:uppercase;margin:0}
+.pill{border:1px solid #9eb8c6;border-radius:30px;padding:8px 13px;font-size:10px;letter-spacing:1px;color:var(--navy);font-weight:bold}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;margin:35px 0 8px}
+.art{background:var(--deep);color:#fff;border-radius:20px;padding:23px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+.art span{font-size:10px;letter-spacing:1.8px;font-weight:bold;color:#cbdce5}.art strong{font:26px Georgia,serif;font-weight:400}.art .num{font:50px Georgia,serif;color:var(--gold)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.steps span{padding:9px 13px;border:1px solid #9eb8c6;border-radius:25px;font-size:11px;color:var(--navy);font-weight:bold;letter-spacing:.5px}
+.steps span.on{background:var(--navy);color:#fff;border-color:var(--navy)}.steps span.ok{background:var(--soft)}
+.bar{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.role{cursor:pointer;text-align:left;font:inherit;color:inherit;transition:.15s;background:var(--soft);border-radius:14px}
+.role:hover{border:2px solid var(--navy);background:#fff6;padding:21px}
+.role .ic{font-size:10px;letter-spacing:1.8px;font-weight:bold;color:var(--navy);margin-bottom:10px}
+.role h3{font-size:26px}
+.dark{background:var(--deep);color:#fff;border-radius:17px;padding:23px}.dark p{color:#d9e5e9;font-size:14px}.dark h3{color:#fff}
+.tip{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;color:var(--ink);font-size:13px;line-height:1.5}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
+label.f{display:block;font-size:10px;letter-spacing:1px;font-weight:bold;color:var(--muted);text-transform:uppercase}
+label.f small{font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)}
+input,select,textarea{width:100%;margin-top:7px;font:14px Arial,sans-serif;padding:12px;border-radius:9px;border:1px solid #b4c8cd;background:var(--field);color:var(--navy)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--navy)}
+textarea{min-height:74px;resize:vertical}
+.live{display:flex;flex-wrap:wrap;gap:12px;background:var(--deep);color:#fff;border-radius:14px;padding:16px 20px;margin:18px 0}
+.live div{flex:1;min-width:150px}.live small{display:block;color:#cbdce5;font-size:9px;letter-spacing:1px;font-weight:bold;text-transform:uppercase}.live b{font:26px Georgia,serif;font-weight:400;color:var(--gold)}
+button.b{font:inherit;font-weight:bold;cursor:pointer;border-radius:25px;padding:11px 20px;font-size:14px;background:var(--navy);color:#fff;border:1px solid var(--navy);margin:4px 8px 4px 0}
+.dark button.b,.dark ~ button.b{}
+button.b.gold{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+button.b.ok{background:var(--green);border-color:var(--green);color:#fff}
+button.b.ghost{background:transparent;color:var(--navy)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--warn);font-weight:bold;font-size:13px;margin:10px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--navy)}
+.diff{color:var(--warn);font-weight:bold}
+.scroll{overflow-x:auto;margin-top:14px}
+.lock{text-align:center;padding:50px 24px}.lock .big{font-size:48px}
+.hist{margin:0;padding:0;list-style:none}.hist li{padding:10px 14px;border-left:3px solid var(--gold);background:var(--soft);border-radius:0 10px 10px 0;margin-bottom:8px;font-size:13px;color:var(--muted)}
+.final{background:var(--deep);color:#fff;border-radius:20px;padding:28px;margin-bottom:18px}
+.final p{color:#d9e5e9}
+.final .big{font:clamp(44px,8vw,72px) Georgia,serif;color:var(--gold);line-height:1;margin-top:6px}
+.final ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0 0}
+.final li{background:#ffffff15;border-radius:10px;padding:12px;font-size:14px;font-weight:bold}.final li small{display:block;color:#cbdce5;font-size:9px;letter-spacing:1px;margin-bottom:6px}
+.stamp{display:inline-block;background:#ffffff20;border-radius:20px;padding:5px 12px;font-size:10px;letter-spacing:1px;font-weight:bold;text-transform:uppercase}
+footer{border-top:1px solid #123b6025;margin-top:34px;padding-top:14px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:720px){.hero,.grid2,.fg{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:18px 14px}.art{min-height:150px}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="topbar"><div class="eyebrow">Vendas · Técnico em Administração</div><div class="pill">SIMULADOR B2B · NEGOCIAÇÃO EM DUPLA</div></div>
+<div id="hero"></div><div class="steps" id="steps"></div><main id="app"></main>
+<footer><span>Modelo de Negócio B2B · Amanda | Lucas | Vitoria Lucinda</span><span>Simulação interativa</span></footer></div>
+
+<script>
+const R={buyer:{n:'Comprador',ic:'🛒',c:'b'},seller:{n:'Vendedor',ic:'🏭',c:'s'}};
+const opp=r=>r==='buyer'?'seller':'buyer';
+const S={step:'home',first:null,props:{},offer:null,turn:null,hist:[],final:null};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fr=v=>v==='inc'?'Incluso (vendedor paga)':'Por conta do comprador';
+const name=r=>S.props[r].empresa;
+const HERO=`<section class="hero"><div><div class="eyebrow">Simulação interativa</div><h1>Negocie.<br>Proponha. Feche.</h1><p style="max-width:620px">Cada empresa monta sua proposta em sigilo. Depois o simulador compara os interesses e as duas negociam, contraproposta a contraproposta, até concordarem com os mesmos termos.</p></div><div class="art"><span>DUAS EMPRESAS · UM ACORDO</span><div class="num">B2B</div><strong>Uma negociação<br>dos dois lados</strong></div></section>`;
+const STEPS=['Perfil','Proposta 1','Proposta 2','Comparação','Negociação','Acordo'];
+const IDX={home:0,form1:1,hand1:1,form2:2,compare:3,turn:4,hand:4,done:5};
+function stepper(){$('#steps').innerHTML=STEPS.map((s,i)=>`<span class="${i===IDX[S.step]?'on':i<IDX[S.step]?'ok':''}">0${i+1} · ${s}${i<IDX[S.step]?' ✓':''}</span>`).join('');$('#hero').innerHTML=S.step==='home'?HERO:''}
+function go(step){S.step=step;stepper();const f={home,form1:()=>form(S.first),hand1,form2:()=>form(opp(S.first)),compare,turn,hand,done}[step];$('#app').innerHTML=f();upd();window.scrollTo({top:0,behavior:'smooth'})}
+
+function home(){return `
+<div class="eyebrow">Etapa 01</div><h2>Quem está negociando?</h2><p>Escolha o lado da sua empresa para começar.</p>
+<div class="grid2">
+<button class="card role" onclick="start('buyer')"><div class="ic">LADO 1</div><h3>Sou comprador</h3><p>Quero adquirir produtos ou serviços, controlar custos e atender às necessidades da minha empresa.</p></button>
+<button class="card role" onclick="start('seller')"><div class="ic">LADO 2</div><h3>Sou vendedor</h3><p>Quero vender, apresentar valor, cobrir meus custos e conquistar um cliente.</p></button>
+</div>
+<div class="tip"><b>Como funciona:</b> as duas empresas usam o mesmo aparelho, uma de cada vez. A proposta da primeira fica guardada e oculta até a segunda enviar a sua.</div>`}
+function start(r){S.first=r;S.props={};S.hist=[];S.offer=null;go('form1')}
+
+function form(role){
+const b=role==='buyer',p=S.props[role]||{};
+return `<p class="eyebrow">${R[role].ic} Perfil: ${R[role].n}</p><div class="bar"></div>
+<h2>Monte a proposta da sua empresa</h2>
+<div class="tip">${b?'<b>Dica de comprador:</b> busque o menor preço, prazo de pagamento maior, entrega rápida e contratos flexíveis. Pense no seu fluxo de caixa e no estoque.':'<b>Dica de vendedor:</b> busque preço que cubra custos e margem, pagamento rápido, contratos longos (receita previsível) e prazos de entrega viáveis.'}</div>
+<div class="card"><div class="fg" id="fm">
+<label class="f">Nome da empresa<input id="empresa" value="${esc(p.empresa)}" placeholder="${b?'Ex.: Móveis Alvorada':'Ex.: Madeirex'}"></label>
+<label class="f">Produto ou serviço negociado<input id="produto" value="${esc(p.produto)}" placeholder="Ex.: chapas de MDF"></label>
+<label class="f">${b?'Quantidade desejada':'Quantidade oferecida'} por mês<input id="qtd" type="number" min="1" oninput="upd()" placeholder="500"></label>
+<label class="f">Preço por unidade (R$) <small>${b?'quanto quer pagar':'quanto quer receber'}</small><input id="preco" type="number" min="0.01" step="0.01" oninput="upd()" placeholder="${b?'160':'180'}"></label>
+<label class="f">Prazo de pagamento (dias)<input id="pag" type="number" min="0" placeholder="${b?'60':'30'}"></label>
+<label class="f">Prazo de entrega (dias)<input id="ent" type="number" min="1" placeholder="${b?'5':'10'}"></label>
+<label class="f">Duração do contrato (meses)<input id="dur" type="number" min="1" oninput="upd()" placeholder="${b?'6':'12'}"></label>
+<label class="f">Condição do frete<select id="frete"><option value="inc">Incluso (vendedor paga)</option><option value="ncl" ${b?'':'selected'}>Por conta do comprador</option></select></label>
+<label class="f full">Necessidades e prioridades da empresa<textarea id="necess" placeholder="${b?'Ex.: precisamos de entrega rápida para não parar a produção...':'Ex.: precisamos de previsibilidade de receita e pagamento ágil...'}"></textarea></label>
+<label class="f full">Condições das quais não abre mão<textarea id="fixo" placeholder="${b?'Ex.: preço máximo de R$ 175 por chapa':'Ex.: preço mínimo de R$ 165 por chapa'}"></textarea></label>
+</div>
+<div class="live"><div><small>Valor mensal estimado</small><b class="m">—</b></div><div><small>Valor total do contrato</small><b class="t">—</b></div></div>
+<div class="err" id="err"></div>
+<button class="b gold" onclick="sendProp('${role}')">Enviar proposta →</button></div>`}
+
+function sendProp(role){
+const g=id=>$('#'+id).value.trim(),o={};
+['empresa','produto','necess','fixo','frete'].forEach(k=>o[k]=g(k));
+['qtd','preco','pag','ent','dur'].forEach(k=>o[k]=parseFloat(g(k)));
+if(!o.empresa||!o.produto||['qtd','preco','pag','ent','dur'].some(k=>!(o[k]>=0)||g(k)===''||(k!=='pag'&&o[k]<=0))||!o.necess||!o.fixo){$('#err').textContent='Preencha todos os campos com valores válidos.';return}
+S.props[role]=o;
+S.step==='form1'?go('hand1'):go('compare')}
+
+function hand1(){const r=opp(S.first);return `<div class="card lock"><div class="big">🔒</div><h2>Proposta de ${esc(name(S.first))} registrada</h2>
+<p>Os dados foram salvos e estão ocultos. Passe o aparelho para a outra empresa, que atuará como <b>${R[r].n}</b>.</p>
+<button class="b gold" onclick="go('form2')">Sou o ${R[r].n.toLowerCase()} — começar proposta →</button></div>`}
+
+function mid(a,b,d=0){return +((a+b)/2).toFixed(d)}
+function compare(){
+const B=S.props.buyer,V=S.props.seller;
+if(!S.offer){const frete=B.frete===V.frete?B.frete:'inc';
+S.offer={qtd:mid(B.qtd,V.qtd),preco:mid(B.preco,V.preco,2),pag:mid(B.pag,V.pag),ent:mid(B.ent,V.ent),dur:mid(B.dur,V.dur),frete,by:'sistema'};
+S.turn=opp(S.first)}
+const rows=[['Produto',B.produto,V.produto],['Quantidade/mês',B.qtd,V.qtd],['Preço por unidade',brl(B.preco),brl(V.preco)],['Prazo de pagamento',B.pag+' dias',V.pag+' dias'],['Prazo de entrega',B.ent+' dias',V.ent+' dias'],['Duração do contrato',B.dur+' meses',V.dur+' meses'],['Frete',fr(B.frete),fr(V.frete)],['Necessidades',B.necess,V.necess],['Não abre mão',B.fixo,V.fixo]];
+const O=S.offer,mB=B.qtd*B.preco,mV=V.qtd*V.preco,mO=O.qtd*O.preco,gap=Math.abs(V.preco-B.preco);
+return `<p class="eyebrow">Etapa 4</p><div class="bar"></div><h2>Comparação das propostas</h2>
+<p>Agora as duas propostas estão abertas. As diferenças aparecem em <span class="diff">vermelho</span>.</p>
+<div class="scroll"><table><tr><th></th><th>🛒 ${esc(B.empresa)}</th><th>🏭 ${esc(V.empresa)}</th></tr>
+${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td class="${r[1]!=r[2]?'diff':''}">${esc(r[1])}</td><td class="${r[1]!=r[2]?'diff':''}">${esc(r[2])}</td></tr>`).join('')}</table></div>
+<div class="dark" style="margin-top:22px"><p style="letter-spacing:.2em;text-transform:uppercase;font-size:12px;margin:0">Sugestão inicial de negociação</p>
+<h3 style="margin:8px 0">${brl(O.preco)} por unidade · ${O.pag} dias · entrega em ${O.ent} dias · ${O.dur} meses · ${O.qtd} un/mês · frete ${O.frete==='inc'?'incluso':'do comprador'}</h3>
+<p>A sugestão é o <b>ponto médio</b> entre as propostas${B.frete!==V.frete?', com frete incluso para equilibrar a conversa (o vendedor pode compensar no preço)':''}.</p>
+<p>📈 <b>Impacto:</b> a diferença de preço entre as partes é de ${brl(gap)} por unidade (${brl(gap*Math.max(B.qtd,V.qtd))} por mês). Pelo valor sugerido, o contrato fica em ${brl(mO)} por mês: o comprador paga ${brl(mO-mB)} ${mO>=mB?'a mais':'a menos'} que o desejado e o vendedor recebe ${brl(Math.abs(mV-mO))} ${mO>=mV?'a mais':'a menos'} que o pedido (valor mensal). Prazos longos de pagamento aliviam o caixa do comprador, mas atrasam a receita do vendedor; contratos longos dão previsibilidade ao vendedor e prendem o comprador.</p></div>
+<button class="b gold" onclick="go('turn')" style="margin-top:20px">Iniciar rodada final — vez de ${esc(name(S.turn))} →</button>`}
+
+function turn(){
+const r=S.turn,O=S.offer,P=S.props[r],by=O.by==='sistema'?'Sugestão inicial do sistema':'Contraproposta de '+esc(name(O.by));
+return `<p class="eyebrow">${R[r].ic} Rodada ${S.hist.length+1} · Vez de ${esc(P.empresa)} (${R[r].n})</p><div class="bar"></div>
+<h2>Aceitar ou contra-atacar?</h2>
+<div class="dark"><p style="margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase">Na mesa · ${by}</p>
+<h3 style="margin:8px 0">${brl(O.preco)} · ${O.qtd} un/mês · pagamento ${O.pag}d · entrega ${O.ent}d · ${O.dur} meses · ${O.frete==='inc'?'frete incluso':'frete do comprador'}</h3></div>
+<div class="tip">🔐 <b>Só a sua empresa vê isto:</b> prioridades — <i>${esc(P.necess)}</i><br>Não abre mão — <i>${esc(P.fixo)}</i></div>
+<div class="card"><h3>Sua resposta</h3><p>Altere o que quiser e envie uma contraproposta, ou aceite as condições como estão.</p>
+<div class="fg" style="margin-top:12px">
+<label class="f">Preço por unidade (R$)<input id="preco" type="number" min="0.01" step="0.01" value="${O.preco}" oninput="upd()"></label>
+<label class="f">Quantidade por mês<input id="qtd" type="number" min="1" value="${O.qtd}" oninput="upd()"></label>
+<label class="f">Prazo de pagamento (dias)<input id="pag" type="number" min="0" value="${O.pag}" oninput="upd()"></label>
+<label class="f">Prazo de entrega (dias)<input id="ent" type="number" min="1" value="${O.ent}" oninput="upd()"></label>
+<label class="f">Duração do contrato (meses)<input id="dur" type="number" min="1" value="${O.dur}" oninput="upd()"></label>
+<label class="f">Frete<select id="frete" onchange="upd()"><option value="inc" ${O.frete==='inc'?'selected':''}>Incluso (vendedor paga)</option><option value="ncl" ${O.frete==='ncl'?'selected':''}>Por conta do comprador</option></select></label></div>
+<div class="live"><div><small>Valor mensal</small><b class="m">—</b></div><div><small>Valor total</small><b class="t">—</b></div></div>
+<button class="b ok" onclick="accept()">✓ Aceitar proposta</button>
+<button class="b gold" id="cbtn" onclick="counter()">Enviar contraproposta →</button></div>
+${S.hist.length?`<h3 style="margin:26px 0 10px">Histórico</h3><ul class="hist">${S.hist.map(h=>`<li>${h}</li>`).join('')}</ul>`:''}`}
+
+function read(){const g=id=>$('#'+id).value;return{qtd:+g('qtd'),preco:+g('preco'),pag:+g('pag'),ent:+g('ent'),dur:+g('dur'),frete:g('frete')}}
+function counter(){const n=read();if(!(n.qtd>0&&n.preco>0&&n.pag>=0&&n.ent>0&&n.dur>0))return;
+S.hist.unshift(`<b>${esc(name(S.turn))}</b> (${R[S.turn].n}) enviou: ${brl(n.preco)} · ${n.qtd} un · ${n.pag}d pag. · ${n.ent}d entrega · ${n.dur} meses · frete ${n.frete==='inc'?'incluso':'do comprador'}`);
+n.by=S.turn;S.offer=n;S.turn=opp(S.turn);go('hand')}
+function hand(){const r=S.turn;return `<div class="card lock"><div class="big">🔁</div><h2>Contraproposta enviada</h2>
+<p>Passe o aparelho para <b>${esc(name(r))}</b> (${R[r].n}). Ela vai analisar a nova oferta e responder.</p>
+<button class="b gold" onclick="go('turn')">Sou ${esc(name(r))} — ver oferta →</button></div>`}
+function accept(){S.final=S.offer;S.hist.unshift(`<b>${esc(name(S.turn))}</b> aceitou as condições. ✅`);go('done')}
+
+function done(){
+const F=S.final,B=S.props.buyer,V=S.props.seller,m=F.qtd*F.preco;
+const cmp=(f,own,low,unit,fmtf=x=>x)=>{const d=f-own;return d===0?`igual ao que desejava (${fmtf(own)}${unit})`:`${fmtf(f)}${unit} (desejava ${fmtf(own)}${unit})`};
+const bb=[],vb=[];
+bb.push(F.preco<=B.preco?'Preço igual ou abaixo do desejado.':F.preco<V.preco?`Pagará ${brl(F.preco)}, abaixo dos ${brl(V.preco)} pedidos pelo vendedor: economia de ${brl((V.preco-F.preco)*F.qtd)} por mês.`:`Pagará ${brl(F.preco)}, acima do desejado, mas garante o fornecimento.`);
+bb.push(`Pagamento em ${F.pag} dias (${cmp(F.pag,B.pag,0,' dias')}).`,`Entrega em até ${F.ent} dias (${cmp(F.ent,B.ent,0,' dias')}).`,`Frete: ${fr(F.frete).toLowerCase()}.`);
+vb.push(F.preco>=V.preco?'Preço igual ou acima do pedido.':F.preco>B.preco?`Recebe ${brl(F.preco)}, acima dos ${brl(B.preco)} oferecidos pelo comprador: ${brl((F.preco-B.preco)*F.qtd)} a mais por mês.`:'Aceitou um preço mais baixo em troca de outras condições.');
+vb.push(`Contrato de ${F.dur} meses, com receita previsível de ${brl(m*F.dur)}.`,`Pagamento em ${F.pag} dias (pedia ${V.pag}).`,`Entrega em ${F.ent} dias (propunha ${V.ent}).`);
+return `<div class="final"><span class="stamp">✓ Negociação concluída</span>
+<p style="margin:14px 0 4px;color:#c5ddec">${esc(B.empresa)} × ${esc(V.empresa)} · ${esc(V.produto||B.produto)}</p>
+<div class="big">${brl(F.preco)}</div><p style="color:#c5ddec">preço final por unidade</p>
+<ul><li><small>Quantidade</small>${F.qtd} un/mês</li><li><small>Pagamento</small>${F.pag} dias</li><li><small>Entrega</small>até ${F.ent} dias</li><li><small>Contrato</small>${F.dur} meses</li><li><small>Frete</small>${fr(F.frete)}</li><li><small>Valor mensal</small>${brl(m)}</li><li><small>Valor total</small>${brl(m*F.dur)}</li><li><small>Rodadas</small>${S.hist.length}</li></ul></div>
+<div class="grid2"><div class="card"><h3>🛒 Como beneficia ${esc(B.empresa)}</h3><ul style="color:var(--muted);padding-left:18px">${bb.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="card"><h3>🏭 Como beneficia ${esc(V.empresa)}</h3><ul style="color:var(--muted);padding-left:18px">${vb.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+<p style="margin-top:22px"><b>Lição B2B:</b> o acordo saiu porque cada empresa cedeu em algo para ganhar em outra condição. Relacionamento e argumentação técnica valem mais que preço isolado.</p>
+<button class="b ghost" onclick="S.final=null;go('home')">Nova simulação</button>`}
+
+function upd(){const g=id=>{const e=$('#'+id);return e?+e.value:0};
+const m=g('qtd')*g('preco'),t=m*g('dur');
+document.querySelectorAll('.m').forEach(e=>e.textContent=m>0?brl(m):'—');
+document.querySelectorAll('.t').forEach(e=>e.textContent=t>0?brl(t):'—');
+const c=$('#cbtn');if(c){const n=read(),o=S.offer;c.disabled=['qtd','preco','pag','ent','dur','frete'].every(k=>n[k]===o[k])}}
+go('home');
+</script>
+</body>
+</html>
